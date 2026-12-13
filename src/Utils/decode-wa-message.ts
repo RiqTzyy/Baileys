@@ -16,6 +16,7 @@ import {
 	isPnUser
 	//	transferDevice
 } from '../WABinary'
+import { hasGroupStatusWrapper, isGroupStatusStanza } from './group-status'
 import { unpadRandomMax16 } from './generics'
 import type { ILogger } from './logger'
 
@@ -254,6 +255,10 @@ export function decodeMessageNode(stanza: BinaryNode, meId: string, meLid: strin
 		fullMessage.status = proto.WebMessageInfo.Status.SERVER_ACK
 	}
 
+	if (isGroupStatusStanza(stanza)) {
+		fullMessage.isGroupStatus = true
+	}
+
 	return {
 		fullMessage,
 		author,
@@ -373,6 +378,10 @@ export const decryptMessageNode = (
 						fullMessage.messageStubParameters = [err.message.toString()]
 					}
 				}
+			}
+
+			if (isJidGroup(fullMessage.key.remoteJid) && hasGroupStatusWrapper(fullMessage.message)) {
+				fullMessage.isGroupStatus = true
 			}
 
 			// if nothing was found to decrypt
