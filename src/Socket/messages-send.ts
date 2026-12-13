@@ -1371,6 +1371,15 @@ export const makeMessagesSocket = (config: SocketConfig) => {
 				const isPollMessage = 'poll' in content && !!content.poll
 				const additionalAttributes: BinaryNodeAttributes = {}
 				const additionalNodes: BinaryNode[] = []
+				if (options.groupStatus) {
+					if (!isJidGroup(jid)) {
+						throw new Boom('Group statuses can only be sent to a group', { statusCode: 400 })
+					}
+
+					// WA Web marks group status addons (delete, reaction) with this meta flag
+					additionalNodes.push({ tag: 'meta', attrs: { is_group_status: 'true' } } as BinaryNode)
+				}
+
 				// required for delete
 				if (isDeleteMsg) {
 					// if the chat is a group, and I am not the author, then delete the message as an admin
