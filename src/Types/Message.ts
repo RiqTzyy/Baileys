@@ -13,6 +13,11 @@ export type WAMessage = proto.IWebMessageInfo & {
 	messageStubParameters?: any
 	category?: string
 	retryCount?: number
+	/**
+	 * Set when the message is a group status post, or an addon (reaction, revoke) the server
+	 * flagged as belonging to a group status. Not part of the protobuf.
+	 */
+	isGroupStatus?: boolean
 }
 export type WAMessageContent = proto.IMessage
 export type WAContactMessage = proto.Message.IContactMessage
@@ -341,6 +346,11 @@ export type MiscMessageGenerationOptions = MinimalRelayOptions & {
 	font?: number
 	/** if it is broadcast */
 	broadcast?: boolean
+	/**
+	 * Send to a group as a group status. Deletes that target a group status are sent
+	 * with the group status meta flag.
+	 */
+	groupStatus?: boolean
 }
 export type MessageGenerationOptionsFromContent = MiscMessageGenerationOptions & {
 	userJid: string
